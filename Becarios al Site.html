@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Becarios al Site - Valorant Tierlist</title>
+    <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Rajdhani', sans-serif;
+            background: linear-gradient(135deg, #0f1419 0%, #1a1f2e 50%, #0f1419 100%);
+            min-height: 100vh;
+            color: #fff;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        .bg-pattern {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                radial-gradient(circle at 20% 50%, rgba(255, 149, 0, 0.05) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(15, 25, 35, 0.8) 0%, transparent 50%),
+                repeating-linear-gradient(45deg, rgba(255,255,255,0.02) 0px, rgba(255,255,255,0.02) 1px, transparent 1px, transparent 11px);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            position: relative;
+        }
+
+        .main-title {
+            font-size: 4rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 8px;
+            color: #fff;
+            text-shadow: 0 0 40px rgba(255, 149, 0, 0.3);
+            margin-bottom: 5px;
+            position: relative;
+            display: block;
+        }
+
+        .sub-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 12px;
+            color: #ff9500;
+            text-shadow: 0 0 30px rgba(255, 149, 0, 0.5);
+            position: relative;
+            display: block;
+            margin-top: -10px;
+        }
+
+        .title-divider {
+            width: 200px;
+            height: 4px;
+            background: linear-gradient(90deg, transparent, #ff9500, transparent);
+            margin: 20px auto;
+            border-radius: 2px;
+        }
+
+        .subtitle {
+            color: #8b9bb4;
+            font-size: 1.1rem;
+            letter-spacing: 2px;
+            margin-top: 10px;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            background: rgba(255, 149, 0, 0.1);
+            border: 2px solid rgba(255, 149, 0, 0.3);
+            color: #ff9500;
+            padding: 12px 24px;
+            font-family: 'Rajdhani', sans-serif;
+            font-weight: 600;
+            font-size: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-radius: 4px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 149, 0, 0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        button:hover::before {
+            left: 100%;
+        }
+
+        button:hover {
+            background: rgba(255, 149, 0, 0.2);
+            border-color: #ff9500;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(255, 149, 0, 0.3);
+        }
+
+        button.secondary {
+            background: rgba(15, 25, 35, 0.5);
+            border-color: #8b9bb4;
+            color: #8b9bb4;
+        }
+
+        button.secondary:hover {
+            background: rgba(139, 155, 180, 0.1);
+            border-color: #fff;
+            color: #fff;
+        }
+
+        .tierlist-container {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 30px;
+        }
+
+        .tier-row {
+            display: flex;
+            min-height: 100px;
+            background: rgba(15, 25, 35, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .tier-row.drag-over {
+            background: rgba(255, 149, 0, 0.1);
+            border-color: rgba(255, 149, 0, 0.5);
+            box-shadow: 0 0 20px rgba(255, 149, 0, 0.2);
+        }
+
+        .tier-label {
+            width: 100px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .tier-s { background: linear-gradient(135deg, #ff9500, #ffb84d); color: #000; }
+        .tier-a { background: linear-gradient(135deg, #ffb84d, #ffcc80); color: #000; }
+        .tier-b { background: linear-gradient(135deg, #ffcc80, #ffe0b3); color: #000; }
+        .tier-c { background: linear-gradient(135deg, #ffd699, #ffebcc); color: #000; }
+        .tier-d { background: linear-gradient(135deg, #e6e6e6, #b3b3b3); color: #000; }
+        .tier-f { background: linear-gradient(135deg, #666666, #333333); color: #fff; }
+
+        .tier-content {
+            flex: 1;
+            padding: 15px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+            min-height: 100px;
+        }
+
+        .agent-card {
+            width: 70px;
+            height: 70px;
+            border-radius: 8px;
+            overflow: hidden;
+            cursor: grab;
+            position: relative;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+            background: #1a1f2e;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .agent-card:hover {
+            transform: translateY(-5px) scale(1.05);
+            border-color: rgba(255, 149, 0, 0.8);
+            box-shadow: 0 10px 30px rgba(255, 149, 0, 0.4);
+            z-index: 10;
+        }
+
+        .agent-card.dragging {
+            opacity: 0.5;
+            cursor: grabbing;
+            transform: scale(1.1);
+        }
+
+        .agent-card img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            pointer-events: none;
+            display: block;
+        }
+
+        .agent-name {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(to top, rgba(0,0,0,0.9), transparent);
+            padding: 4px;
+            font-size: 0.65rem;
+            text-align: center;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            opacity: 0;
+            transition: opacity 0.3s;
+            pointer-events: none;
+        }
+
+        .agent-card:hover .agent-name {
+            opacity: 1;
+        }
+
+        .agent-fallback {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #2a3f5f, #1a1f2e);
+            color: #ff9500;
+            font-weight: 700;
+            font-size: 0.7rem;
+            text-align: center;
+            padding: 4px;
+            line-height: 1.2;
+        }
+
+        .agent-fallback .role-icon {
+            font-size: 1.2rem;
+            margin-bottom: 2px;
+        }
+
+        .agent-card.error .agent-fallback {
+            display: flex;
+        }
+
+        .agent-card.error img {
+            display: none;
+        }
+
+        .pool-section {
+            background: rgba(15, 25, 35, 0.8);
+            border: 1px solid rgba(255, 149, 0, 0.2);
+            border-radius: 12px;
+            padding: 25px;
+            margin-top: 20px;
+        }
+
+        .pool-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .pool-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #ff9500;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .pool-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(70px, 1fr));
+            gap: 15px;
+            min-height: 200px;
+            padding: 10px;
+        }
+
+        .pool-grid.drag-over {
+            background: rgba(255, 149, 0, 0.05);
+            border-radius: 8px;
+            border: 2px dashed rgba(255, 149, 0, 0.3);
+        }
+
+        .role-filters {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .role-btn {
+            padding: 8px 16px;
+            font-size: 0.9rem;
+            border-radius: 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #8b9bb4;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: 'Rajdhani', sans-serif;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .role-btn.active {
+            background: rgba(255, 149, 0, 0.2);
+            border-color: #ff9500;
+            color: #ff9500;
+        }
+
+        .role-btn:hover {
+            transform: translateY(-2px);
+            border-color: #ff9500;
+        }
+
+        .agent-card.loading::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 20px;
+            height: 20px;
+            margin: -10px 0 0 -10px;
+            border: 2px solid rgba(255, 149, 0, 0.3);
+            border-top-color: #ff9500;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 768px) {
+            .main-title { font-size: 2.5rem; letter-spacing: 4px; }
+            .sub-title { font-size: 1.5rem; letter-spacing: 6px; }
+            .tier-label { width: 60px; font-size: 1.5rem; }
+            .agent-card { width: 55px; height: 55px; }
+            .controls { flex-direction: column; align-items: center; }
+            button { width: 200px; }
+            .pool-header { flex-direction: column; align-items: flex-start; }
+        }
+
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(255, 149, 0, 0.4); }
+            50% { box-shadow: 0 0 0 10px rgba(255, 149, 0, 0); }
+        }
+
+        .agent-card.new {
+            animation: pulse 1s;
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #0f1419;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #ff9500;
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #ffb84d;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(5px);
+        }
+
+        .modal-content {
+            background: #1a1f2e;
+            border: 1px solid rgba(255, 149, 0, 0.3);
+            border-radius: 12px;
+            padding: 30px;
+            max-width: 500px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+        }
+
+        .modal h2 {
+            color: #ff9500;
+            margin-bottom: 20px;
+            font-size: 1.8rem;
+        }
+
+        .modal textarea {
+            width: 100%;
+            height: 150px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #fff;
+            padding: 15px;
+            border-radius: 8px;
+            font-family: 'Inter', monospace;
+            resize: none;
+            margin-bottom: 20px;
+        }
+
+        .close-modal {
+            background: #ff9500;
+            color: #000;
+            border: none;
+            font-weight: 700;
+        }
+    </style>
+<base target="_blank">
+</head>
+<body>
+    <div class="bg-pattern"></div>
+    
+    <div class="container">
+        <header>
+            <div class="main-title">BECARIOS AL SITE</div>
+            <div class="sub-title">TIER LIST</div>
+            <div class="title-divider"></div>
+            <p class="subtitle">Arrastra los agentes para clasificarlos • Todos los agentes disponibles</p>
+        </header>
+
+        <div class="controls">
+            <button onclick="resetTierlist()">↺ Resetear Todo</button>
+            <button onclick="exportTierlist()" class="secondary">📋 Exportar Lista</button>
+            <button onclick="toggleNames()" class="secondary">👁 Mostrar/Ocultar Nombres</button>
+        </div>
+
+        <div class="tierlist-container">
+            <div class="tier-row" data-tier="S">
+                <div class="tier-label tier-s">S</div>
+                <div class="tier-content" ondrop="drop(event)" ondragover="allowDrop(event)" ondragleave="dragLeave(event)"></div>
+            </div>
+            <div class="tier-row" data-tier="A">
+                <div class="tier-label tier-a">A</div>
+                <div class="tier-content" ondrop="drop(event)" ondragover="allowDrop(event)" ondragleave="dragLeave(event)"></div>
+            </div>
+            <div class="tier-row" data-tier="B">
+                <div class="tier-label tier-b">B</div>
+                <div class="tier-content" ondrop="drop(event)" ondragover="allowDrop(event)" ondragleave="dragLeave(event)"></div>
+            </div>
+            <div class="tier-row" data-tier="C">
+                <div class="tier-label tier-c">C</div>
+                <div class="tier-content" ondrop="drop(event)" ondragover="allowDrop(event)" ondragleave="dragLeave(event)"></div>
+            </div>
+            <div class="tier-row" data-tier="D">
+                <div class="tier-label tier-d">D</div>
+                <div class="tier-content" ondrop="drop(event)" ondragover="allowDrop(event)" ondragleave="dragLeave(event)"></div>
+            </div>
+            <div class="tier-row" data-tier="F">
+                <div class="tier-label tier-f">F</div>
+                <div class="tier-content" ondrop="drop(event)" ondragover="allowDrop(event)" ondragleave="dragLeave(event)"></div>
+            </div>
+        </div>
+
+        <div class="pool-section">
+            <div class="pool-header">
+                <span class="pool-title">Agentes Disponibles</span>
+                <div class="role-filters">
+                    <button class="role-btn active" onclick="filterRole('all')">Todos</button>
+                    <button class="role-btn" onclick="filterRole('duelist')">Duelistas</button>
+                    <button class="role-btn" onclick="filterRole('initiator')">Iniciadores</button>
+                    <button class="role-btn" onclick="filterRole('controller')">Controladores</button>
+                    <button class="role-btn" onclick="filterRole('sentinel')">Centinelas</button>
+                </div>
+            </div>
+            <div class="pool-grid" id="agentPool" ondrop="drop(event)" ondragover="allowDrop(event)" ondragleave="dragLeave(event)">
+                <!-- Agents will be inserted here by JS -->
+            </div>
+        </div>
+    </div>
+
+    <div id="exportModal" class="modal" onclick="closeModal(event)">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <h2>Tu Tierlist</h2>
+            <textarea id="exportText" readonly></textarea>
+            <button onclick="copyToClipboard()">Copiar al Portapapeles</button>
+            <button class="secondary close-modal" onclick="closeModal()">Cerrar</button>
+        </div>
+    </div>
+
+    <script>
+        const agents = [
+            { name: "Jett", role: "duelist", img: "https://media.valorant-api.com/agents/add6443a-41bd-e414-f6ad-e58d267f4e95/displayicon.png", icon: "⚔️" },
+            { name: "Phoenix", role: "duelist", img: "https://media.valorant-api.com/agents/eb93336a-449b-9c1b-0a54-a891f7921d69/displayicon.png", icon: "🔥" },
+            { name: "Raze", role: "duelist", img: "https://media.valorant-api.com/agents/f94c3b30-42be-e959-889c-5aa313dba261/displayicon.png", icon: "💥" },
+            { name: "Reyna", role: "duelist", img: "https://media.valorant-api.com/agents/a3bfb853-43b2-7238-a4f1-ad90e9e46bcc/displayicon.png", icon: "👁️" },
+            { name: "Yoru", role: "duelist", img: "https://media.valorant-api.com/agents/7f94d92c-4234-0a36-9646-3a87eb8b5c89/displayicon.png", icon: "🌀" },
+            { name: "Neon", role: "duelist", img: "https://media.valorant-api.com/agents/bb2a4828-46eb-8cd1-e765-15848195d751/displayicon.png", icon: "⚡" },
+            { name: "Iso", role: "duelist", img: "https://static.wikia.nocookie.net/valorant/images/b/b7/Iso_icon.png/revision/latest/scale-to-width-down/1000?cb=20231031131018", icon: "🛡️" },
+            { name: "Waylay", role: "duelist", img: "https://static.wikia.nocookie.net/valorant/images/3/3d/Waylay_icon.png/revision/latest/scale-to-width-down/1000?cb=20250304181241", icon: "✨" },
+            { name: "Sova", role: "initiator", img: "https://media.valorant-api.com/agents/320b2a48-4d9b-a075-30f1-1f93a9b638fa/displayicon.png", icon: "🏹" },
+            { name: "Breach", role: "initiator", img: "https://media.valorant-api.com/agents/5f8d3a7f-467b-97f3-062c-13acf203c006/displayicon.png", icon: "👊" },
+            { name: "Skye", role: "initiator", img: "https://media.valorant-api.com/agents/6f2a04ca-43e0-be17-7f36-b3908627744d/displayicon.png", icon: "🌿" },
+            { name: "KAY/O", role: "initiator", img: "https://media.valorant-api.com/agents/601dbbe7-43ce-be57-2a40-4abd24953621/displayicon.png", icon: "🤖" },
+            { name: "Fade", role: "initiator", img: "https://media.valorant-api.com/agents/dade69b4-4f5a-8528-247b-219e5a1facd6/displayicon.png", icon: "🌑" },
+            { name: "Gekko", role: "initiator", img: "https://media.valorant-api.com/agents/e370fa57-4757-3604-3648-499e1f642d3f/displayicon.png", icon: "🦎" },
+            { name: "Tejo", role: "initiator", img: "https://static.wikia.nocookie.net/valorant/images/9/90/Tejo_icon.png/revision/latest/scale-to-width-down/1000?cb=20250107192428", icon: "🎯" },
+            { name: "Brimstone", role: "controller", img: "https://media.valorant-api.com/agents/9f0d8ba9-4140-b941-57d3-a7ad57c6b417/displayicon.png", icon: "☠️" },
+            { name: "Viper", role: "controller", img: "https://media.valorant-api.com/agents/707eab51-4836-f488-046a-cda6bf494859/displayicon.png", icon: "🐍" },
+            { name: "Omen", role: "controller", img: "https://media.valorant-api.com/agents/8e253930-4c05-31dd-1b6c-968525494517/displayicon.png", icon: "👻" },
+            { name: "Astra", role: "controller", img: "https://media.valorant-api.com/agents/41fb69c1-4189-7b37-f117-bcaf1e96f1bf/displayicon.png", icon: "🌌" },
+            { name: "Harbor", role: "controller", img: "https://media.valorant-api.com/agents/95b78ed7-4637-86d9-7e41-71ba8c293152/displayicon.png", icon: "🌊" },
+            { name: "Clove", role: "controller", img: "https://media.valorant-api.com/agents/1dbf2edd-4729-0984-3115-daa5eed44993/displayicon.png", icon: "🌸" },
+            { name: "Sage", role: "sentinel", img: "https://media.valorant-api.com/agents/569fdd95-4d10-43ab-ca70-79becc718b46/displayicon.png", icon: "❄️" },
+            { name: "Cypher", role: "sentinel", img: "https://media.valorant-api.com/agents/117ed9e3-49f3-6512-3ccf-0cada7e3823b/displayicon.png", icon: "🕸️" },
+            { name: "Killjoy", role: "sentinel", img: "https://media.valorant-api.com/agents/1e58de9c-4950-5125-93e9-a0aee9f98746/displayicon.png", icon: "🔧" },
+            { name: "Chamber", role: "sentinel", img: "https://static.wikia.nocookie.net/valorant/images/0/09/Chamber_icon.png/revision/latest/scale-to-width-down/1000?cb=20230523180616", icon: "🥂" },
+            { name: "Deadlock", role: "sentinel", img: "https://media.valorant-api.com/agents/cc8b64c8-4b25-4ff9-6e7f-37b4da43d235/displayicon.png", icon: "🕷️" },
+            { name: "Vyse", role: "sentinel", img: "https://static.wikia.nocookie.net/valorant/images/2/21/Vyse_icon.png/revision/latest/scale-to-width-down/1000?cb=20240827165928", icon: "🔷" },
+            { name: "Veto", role: "sentinel", img: "https://static.wikia.nocookie.net/valorant/images/4/4e/Veto_icon.png/revision/latest/scale-to-width-down/1000?cb=20251007182648", icon: "🛡️" }
+        ];
+
+        let draggedElement = null;
+        let showNames = false;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            renderAgents('all');
+        });
+
+        function renderAgents(filter) {
+            const pool = document.getElementById('agentPool');
+            pool.innerHTML = '';
+            
+            agents.forEach((agent, index) => {
+                if (filter !== 'all' && agent.role !== filter) return;
+                
+                const card = createAgentCard(agent, index);
+                pool.appendChild(card);
+            });
+        }
+
+        function createAgentCard(agent, index) {
+            const div = document.createElement('div');
+            div.className = 'agent-card loading';
+            div.draggable = true;
+            div.id = `agent-${index}`;
+            div.dataset.name = agent.name;
+            div.dataset.role = agent.role;
+            
+            const img = document.createElement('img');
+            img.src = agent.img;
+            img.alt = agent.name;
+            img.loading = "lazy";
+            
+            const fallback = document.createElement('div');
+            fallback.className = 'agent-fallback';
+            fallback.innerHTML = `
+                <div class="role-icon">${agent.icon}</div>
+                <div>${agent.name}</div>
+            `;
+            
+            img.onerror = function() {
+                div.classList.remove('loading');
+                div.classList.add('error');
+            };
+            
+            img.onload = function() {
+                div.classList.remove('loading');
+            };
+            
+            const nameDiv = document.createElement('div');
+            nameDiv.className = 'agent-name';
+            nameDiv.textContent = agent.name;
+            
+            div.appendChild(img);
+            div.appendChild(fallback);
+            div.appendChild(nameDiv);
+            
+            div.addEventListener('dragstart', drag);
+            div.addEventListener('dragend', dragEnd);
+            
+            return div;
+        }
+
+        function drag(ev) {
+            draggedElement = ev.target.closest('.agent-card');
+            draggedElement.classList.add('dragging');
+            ev.dataTransfer.effectAllowed = 'move';
+            ev.dataTransfer.setData('text/plain', draggedElement.id);
+        }
+
+        function dragEnd(ev) {
+            if (draggedElement) {
+                draggedElement.classList.remove('dragging');
+            }
+        }
+
+        function allowDrop(ev) {
+            ev.preventDefault();
+            const dropZone = ev.target.closest('.tier-content') || ev.target.closest('.pool-grid');
+            if (dropZone) {
+                dropZone.classList.add('drag-over');
+            }
+        }
+
+        function dragLeave(ev) {
+            const dropZone = ev.target.closest('.tier-content') || ev.target.closest('.pool-grid');
+            if (dropZone) {
+                dropZone.classList.remove('drag-over');
+            }
+        }
+
+        function drop(ev) {
+            ev.preventDefault();
+            const dropZone = ev.target.closest('.tier-content') || ev.target.closest('.pool-grid');
+            
+            if (dropZone) {
+                dropZone.classList.remove('drag-over');
+                const data = ev.dataTransfer.getData('text/plain');
+                const element = document.getElementById(data);
+                
+                if (element) {
+                    dropZone.appendChild(element);
+                    element.classList.add('new');
+                    setTimeout(() => element.classList.remove('new'), 1000);
+                }
+            }
+        }
+
+        function filterRole(role) {
+            document.querySelectorAll('.role-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            renderAgents(role);
+        }
+
+        function resetTierlist() {
+            if (confirm('¿Seguro que quieres resetear toda la tierlist?')) {
+                const pool = document.getElementById('agentPool');
+                document.querySelectorAll('.agent-card').forEach(card => {
+                    pool.appendChild(card);
+                });
+            }
+        }
+
+        function toggleNames() {
+            showNames = !showNames;
+            document.querySelectorAll('.agent-name').forEach(name => {
+                name.style.opacity = showNames ? '1' : '';
+            });
+        }
+
+        function exportTierlist() {
+            let text = 'BECARIOS AL SITE - TIER LIST\n\n';
+            
+            const tiers = ['S', 'A', 'B', 'C', 'D', 'F'];
+            tiers.forEach(tier => {
+                const row = document.querySelector(`[data-tier="${tier}"] .tier-content`);
+                const agents = Array.from(row.children).map(card => card.dataset.name);
+                
+                if (agents.length > 0) {
+                    text += `${tier} TIER: ${agents.join(', ')}\n`;
+                }
+            });
+            
+            const poolAgents = Array.from(document.getElementById('agentPool').children)
+                .map(card => card.dataset.name);
+            if (poolAgents.length > 0) {
+                text += `\nSIN CLASIFICAR: ${poolAgents.join(', ')}`;
+            }
+            
+            document.getElementById('exportText').value = text;
+            document.getElementById('exportModal').style.display = 'flex';
+        }
+
+        function closeModal(ev) {
+            if (!ev || ev.target.id === 'exportModal') {
+                document.getElementById('exportModal').style.display = 'none';
+            }
+        }
+
+        function copyToClipboard() {
+            const textarea = document.getElementById('exportText');
+            textarea.select();
+            document.execCommand('copy');
+            
+            const btn = event.target;
+            const originalText = btn.textContent;
+            btn.textContent = '¡Copiado!';
+            btn.style.background = '#1dd1a1';
+            
+            setTimeout(() => {
+                btn.textContent = originalText;
+                btn.style.background = '';
+            }, 2000);
+        }
+
+        let touchItem = null;
+
+        document.addEventListener('touchstart', function(e) {
+            if (e.target.closest('.agent-card')) {
+                touchItem = e.target.closest('.agent-card');
+            }
+        }, {passive: false});
+
+        document.addEventListener('touchmove', function(e) {
+            if (touchItem) {
+                e.preventDefault();
+            }
+        }, {passive: false});
+
+        document.addEventListener('touchend', function(e) {
+            if (touchItem) {
+                const touch = e.changedTouches[0];
+                const elem = document.elementFromPoint(touch.clientX, touch.clientY);
+                const dropZone = elem.closest('.tier-content') || elem.closest('.pool-grid');
+                
+                if (dropZone) {
+                    dropZone.appendChild(touchItem);
+                }
+                touchItem = null;
+            }
+        });
+    </script>
+</body>
+</html>
